@@ -1,8 +1,27 @@
-"""Build local release DLLs. No downloads, no global environment changes."""
+"""Build local release libraries. No downloads, no global environment changes."""
 from pathlib import Path
 import os, subprocess as sp, sys, shutil
 ROOT=Path(__file__).resolve().parent
+def build_mac():
+    import platform
+    if platform.machine() != 'arm64' or '--opengl' in sys.argv:
+        raise SystemExit('Use arm64 Python on Apple Silicon for the CPU build.')
+    src = ROOT / 'runtime/src'
+    for name, sources in [('ThreadFit', ['Flow.cpp', 'Surfaces.cpp']),
+                          ('Crowd', ['Crowd.cpp']),
+                          ('Accelerated', ['Flow.cpp', 'Surfaces.cpp']),
+                          ('Priority', ['Crowd.cpp'])]:
+        lib = f'lib{name}.dylib'
+        flags = ['-DFAST_TIER'] if name in ('Accelerated', 'Priority') else []
+        sp.run(['xcrun', 'clang++', '-std=c++17', '-O3', '-arch', 'arm64',
+                '-ffp-contract=off', '-DFIT_SCALAR', '-fvisibility=hidden',
+                '-dynamiclib', '-install_name', '@rpath/' + lib,
+                *flags, *sources, '-o', lib], cwd=src, check=True)
+    print('ThreadFit macOS arm64 CPU build OK')
+
 def main():
+    if sys.platform == 'darwin':
+        return build_mac()
     if os.name!='nt' or sys.maxsize<2**32:
         raise SystemExit('Use 64-bit Python on Windows x64 with AVX2 and Visual Studio C++ tools.')
     env=os.environ.copy()

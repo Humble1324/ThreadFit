@@ -1,5 +1,7 @@
 # ThreadFit · 实时布料模拟
 
+[Apple Silicon 原生 CPU 构建、回归与 Unity 2022.3 测试](ThreadFit/macos/README.md)
+
 **[在线裁布](https://threadfit-emi.pages.dev/cut?lang=zh)**　·　**[在线走跑与风场](https://threadfit-emi.pages.dev/run?lang=zh)**　　 [English](README.md) · [日本語](README.ja.md) · [在 Patreon 上支持我](https://patreon.com/TYDevLab)
 
 <p align="center">

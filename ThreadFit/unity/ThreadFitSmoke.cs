@@ -1,6 +1,6 @@
-#if UNITY_EDITOR
+#if UNITY_EDITOR || THREADFIT_PLAYER_SMOKE
 using UnityEngine;
-using UnityEditor;
+
 using System;
 using System.IO;
 namespace ThreadFit {
@@ -40,7 +40,7 @@ namespace ThreadFit {
             }
             foreach(var owner in new[]{live,cache}){
                 owner.UseFittedGuide();
-                owner.LinkWorkers(new[]{0,3,2,1, 3,2,1,0, 5,1,1,0});
+                if(ThreadFitRuntime.HasWorkerPool)owner.LinkWorkers(new[]{0,3,2,1, 3,2,1,0, 5,1,1,0});
                 owner.SetWind(0,new Vector3(1,0,3));
             }
             using(var pair=new ThreadFitLayerPair(input[0].Length,live.Meshes[0].triangles,input[1].Length,live.Meshes[1].triangles)){
@@ -52,7 +52,7 @@ namespace ThreadFit {
                     live.SetReferenceBody(cloud);
                     for(int j=0;j<3;j++){live.MeasureTravel(j,travel[j]);cache.SetTravel(j,travel[j]);}
                     live.Step60();cache.Step60();
-                    if(live.WorkerStatus!=1||cache.WorkerStatus!=1)throw new Exception("Unexpected fallback");
+                    if(ThreadFitRuntime.HasWorkerPool && (live.WorkerStatus!=1||cache.WorkerStatus!=1))throw new Exception("Unexpected fallback");
                     for(int k=0;k<3;k++){
                         var a=live.Meshes[k].vertices;var b=cache.Meshes[k].vertices;
                         for(int i=0;i<a.Length;i++){

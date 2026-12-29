@@ -11,7 +11,7 @@ def check(out,blender,extended=False):
     out=out.resolve()
     app=shutil.which(str(blender))
     if app is None:raise FileNotFoundError('Supply --blender path to the local Blender executable')
-    if not (ROOT/'runtime/src/Accelerated.dll').is_file():
+    if not (ROOT/'runtime/src'/('libAccelerated.dylib' if sys.platform=='darwin' else 'Accelerated.dll')).is_file():
         raise FileNotFoundError('Run build.py in this source tree first')
     out.mkdir(parents=True,exist_ok=False)
     def run(*args):
