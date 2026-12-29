@@ -1,9 +1,13 @@
+#if UNITY_EDITOR_OSX || (UNITY_STANDALONE_OSX && !UNITY_EDITOR)
+#define THREADFIT_MAC_SCALAR
+#endif
 using System;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Import runtime/src/Accelerated.dll to Assets/Plugins/x86_64. No scene dependency.
+// Windows x64: Assets/Plugins/x86_64/Accelerated.dll
+// macOS arm64: Assets/Plugins/libAccelerated.dylib
 // Unity XYZ -> simulation XZY. A reflection changes the sign of angular velocity.
 namespace ThreadFit {
 public sealed class ThreadFitRuntime : IDisposable {
@@ -36,7 +40,7 @@ public sealed class ThreadFitRuntime : IDisposable {
     [DllImport(Dll, CallingConvention=CC)] static extern int fit_reference_measure(IntPtr h,int layer,[Out]float[] values,int n);
     [DllImport(Dll, CallingConvention=CC)] static extern int fit_reference_budget(IntPtr h,int layer,float[] values,int n);
     [DllImport(Dll, CallingConvention=CC)] static extern int fit_reference_transition(IntPtr h,int layer,Vector3[] samples,int[] layout,int n,float weight,float height,float padding);
-#if !UNITY_EDITOR_OSX && !UNITY_STANDALONE_OSX
+#if !THREADFIT_MAC_SCALAR
     [DllImport(Dll, CallingConvention=CC)] static extern IntPtr fit_pool_open(int slots,IntPtr masks);
     [DllImport(Dll, CallingConvention=CC)] static extern void fit_pool_close(IntPtr p);
     [DllImport(Dll, CallingConvention=CC)] static extern int fit_pool_link(IntPtr h,IntPtr p,int[] layout,int n);
@@ -94,7 +98,7 @@ public sealed class ThreadFitRuntime : IDisposable {
         if(n!=samples.Length)throw new ArgumentException("Sample count mismatch");
         Check(fit_reference_transition(h,layer,ConvertSamples(samples),layout,layout.Length/2,blend,height,extra));
     }
-#if UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX
+#if THREADFIT_MAC_SCALAR
     public static bool HasWorkerPool => false;
     public void LinkWorkers(int[] layerSpans) {
         throw new PlatformNotSupportedException("Scalar build has no per-outfit worker pool");

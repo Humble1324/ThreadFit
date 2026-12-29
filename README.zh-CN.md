@@ -1,7 +1,5 @@
 # ThreadFit · 实时布料模拟
 
-[Apple Silicon 原生 CPU 构建、回归与 Unity 2022.3 测试](ThreadFit/macos/README.md)
-
 **[在线裁布](https://threadfit-emi.pages.dev/cut?lang=zh)**　·　**[在线走跑与风场](https://threadfit-emi.pages.dev/run?lang=zh)**　　 [English](README.md) · [日本語](README.ja.md) · [在 Patreon 上支持我](https://patreon.com/TYDevLab)
 
 <p align="center">
@@ -19,4 +17,4 @@ https://github.com/ycwdjb599-hub/ThreadFit
 如果还没有模型，就先启动自带的试衣间给我体验。
 ```
 
-[下载完整学习包 · 179 MB](https://github.com/ycwdjb599-hub/ThreadFit/archive/refs/heads/main.zip) · [使用教程](GUIDE.md) · [局部休眠](ThreadFit/docs/LOCAL_SLEEP.md) · [服装接入](examples/ac03/README.md) · [MIT](LICENSE) · [示例素材许可](examples/ac03/sample/SAMPLE.md)
+[下载完整学习包 · 179 MB](https://github.com/ycwdjb599-hub/ThreadFit/archive/refs/heads/main.zip) · [使用教程](GUIDE.md) · [Mac 原生 CPU](ThreadFit/macos/README.md) · [局部休眠](ThreadFit/docs/LOCAL_SLEEP.md) · [服装接入](examples/ac03/README.md) · [MIT](LICENSE) · [示例素材许可](examples/ac03/sample/SAMPLE.md)

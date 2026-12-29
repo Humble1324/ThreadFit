@@ -19,7 +19,8 @@ public static class MacBuild {
         const string scene = "Assets/MacSmoke.unity";
         var empty = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
         if (!EditorSceneManager.SaveScene(empty, scene)) throw new Exception(scene);
-        PlayerSettings.SetArchitecture(BuildTargetGroup.Standalone, 1);
+        PlayerSettings.productName = "MacSmoke";
+        EditorUserBuildSettings.SetPlatformSettings(BuildPipeline.GetBuildTargetName(target), "Architecture", "arm64");
         var report = BuildPipeline.BuildPlayer(new[]{scene}, "Build/MacSmoke.app", target, BuildOptions.None);
         if (report.summary.result != BuildResult.Succeeded) throw new Exception("Build failed");
     }

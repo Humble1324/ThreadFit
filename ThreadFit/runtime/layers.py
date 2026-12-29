@@ -3,7 +3,7 @@ All panels share a metre coordinate system. Directional contact is local to
 each declared search band. Use an independent intersection test on all meshes.
 """
 import ctypes as c
-from runtime.native import library_path
+from .native import library_path
 from operator import index
 import numpy as np
 from .surfaces import P,I,F,faces,xyz

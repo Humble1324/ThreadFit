@@ -1,10 +1,10 @@
-# ThreadFit · Apple Silicon CPU
+# ThreadFit on Apple Silicon
 
-从仓库根目录的 ThreadFit 子目录运行。上游 ac950bb2507a61a7285b34988dc88287b870fdaa，MIT © 2026 ThreadFit contributors。AC03 资产仅供本地研究，见 examples/ac03/sample/SAMPLE.md。以下原生测试使用代码生成的独立数据。
+Run these commands from the repository root on an Apple Silicon Mac with Xcode command line tools and native arm64 Python. The build uses the existing scalar C++ solver. The Python tests generate their own data. The optional Unity test builds a fresh project, checks that the Player, engine and bundled plugin are arm64, then runs the C# bindings.
 
-## 本地构建与回归
+## CPU 构建与回归
 
-使用原生 arm64 Python、Xcode 命令行工具和 NumPy。已有 NumPy 2.3.5 时可直接指定解释器。每次用新目录，保留失败记录。
+使用 Xcode 命令行工具和原生 arm64 Python，以下命令在仓库根目录开始执行。已有 NumPy 环境时可直接把 P 设为对应解释器的路径。每次运行使用新目录。
 
 ```bash
 cd ThreadFit
@@ -16,36 +16,54 @@ P="$R/env/bin/python"
 "$P" -B macos/audit.py
 "$P" -B check.py "$R/run" --bench
 "$P" -B inspection/test_sleep.py
+"$P" -B inspection/test_reference.py
+"$P" -B inspection/test_reference.py Accelerated
 "$P" -B macos/verify.py "$R/pair" > "$R/pair.json"
-(cd .. && node examples/ac03/replay.cjs && node examples/ac03/study.cjs)
 ```
 
-build.py 在 Darwin 调用 clang++ C++17，关闭浮点收缩，选择上游 FIT_SCALAR 和标准 C 导出。Windows 仍走 MSVC、AVX2、原 DLL 名和可选 OpenGL。四个库位于 runtime/src。ThreadFit 和 Accelerated 各自编译 Flow 与 Surfaces，Crowd 和 Priority 编译多实例调度，后两组变体沿用 FAST_TIER。ctypes 使用绝对路径。C ABI 用 Cdecl、32 位 int/float、指针宽度的句柄和对齐的任务结构。macOS 由系统调度线程。AVX2 八路投影专用的单件 worker pool 在标量模式下不可用，跳过 LinkWorkers，WorkerStatus 返回 0。多个实例仍可用 Crowd。未加入 NEON 专用实现、Metal 或 GPU 修正。
+macOS 采用 clang++、C++17 和 FIT_SCALAR，关闭浮点收缩。默认部署目标为 macOS 11.0，可通过 MACOSX_DEPLOYMENT_TARGET 指定。部署目标表示编译配置，不代表所有系统版本均已实测。Windows 保留 MSVC、AVX2、原 DLL 名和可选的 OpenGL 构建。
 
-verify.py 使用两个独立的 14×10 网格、60 Hz、4 子步。相向风场下比较仅搜索和已知拓扑对应点补充支撑，后者只适用于有可靠对应关系的衣层。每帧对最终两层显示三角形做包围盒筛选和分离轴检测。对应点 Y 差是单轴量。该检查不覆盖帧间连续碰撞、自交或任意版型。输出中 search_only_control 保留失败，reference 和 accelerated 须通过。计时预热 30 步后测 600 步，fit_step_ctypes 另开同参数实例，包含跨语言开销。step_no_draw 含 Python 输入，draw_update 为 CPU 显示重建，total_wall 和 process_cpu 覆盖两者。均不含渲染。
+四个动态库都放在 runtime/src。ThreadFit 和 Accelerated 编译 Flow 与 Surfaces，Crowd 和 Priority 调度多个独立实例。Accelerated 和 Priority 沿用 FAST_TIER。ctypes 按绝对路径加载。单件服装的工作线程池依赖 AVX2 八路投影，标量版使用串行求解。C# 请先检查 HasWorkerPool，标量版的 WorkerStatus 为 0，调用 LinkWorkers 会报不支持。多实例仍可用 Crowd。
 
-## C# 与 Unity 2022.3
+verify.py 在 60 Hz、4 子步下驱动两个独立的 14×10 网格。两片相向受风，search_only_control 记录仅搜索支撑时的穿插。reference 和 accelerated 还利用已知的同拓扑对应点，逐帧检查最终显示三角形、锚点和坐标差。对应点 Y 差只反映单轴顺序。此测试不覆盖任意版型、帧间连续碰撞或自交。
 
-用 arm64 .NET 9 SDK。compile.sh 读取安装的 Editor 和 Mac Mono Player 引用，默认 Unity 目录见下方。单独的 ABI 测试读入 courier 双层资产。
+单片计时预热 30 步，统计后续 600 步的 P50 和 P95。fit_step_ctypes 使用同参数独立实例，含跨语言开销。step_no_draw 含 Python 输入，draw_update 为 CPU 显示重建，total_wall 和 process_cpu 覆盖这两步。所有数值均以毫秒计，不含渲染。
+
+如已安装 Blender，可用[多层接触检查](../docs/ORDERED.md)独立复查三件合成服装的表面相交和自交。
+
+```bash
+"$P" -B inspection/run_dress.py "$R/dress" --blender /Applications/Blender.app/Contents/MacOS/Blender --full
+```
+
+## Unity 2022.3 和独立 C# 测试
+
+将 UNITY_CONTENTS 设为本机 Unity.app 中的 Contents 目录。需要已激活的编辑器和 Mac Standalone Mono 构建支持。以下命令使用上面 check.py 生成的 courier、bed 和 fitted 数据。生成器要求目标目录尚不存在。
+
+```bash
+export UNITY_CONTENTS=/Applications/Unity/Unity.app/Contents
+"$P" -B macos/project.py "$R/Smoke" --player "$R/run"
+```
+
+成功时输出 THREADFIT PLAYER PASS。可查看工程内的 build.log 和 player.log。MacBuild 配置插件、保存空场景并构建 Apple Silicon Player。脚本核验主程序、UnityPlayer 和 libAccelerated 的架构后运行 Player。MacRunner 在测试完成时退出，仅用于独立测试工程。
+
+如需直接验证原生 arm64 Editor，可以只生成工程，再运行以下命令。Intel Editor 可交叉构建 arm64 Player，但自身进程无法加载 arm64 插件。
+
+```bash
+"$P" -B macos/project.py "$R/EditorSmoke"
+THREADFIT_DATA="$R/run" "$UNITY_CONTENTS/MacOS/Unity" -batchmode -nographics -quit \
+  -projectPath "$R/EditorSmoke" -executeMethod ThreadFit.ThreadFitSmoke.Check -logFile "$R/editor.log"
+```
+
+独立 ABI 测试使用 arm64 .NET 9 SDK。最后一条命令使用本机 Unity 的 Editor 和 Mac Mono Player 引用编译绑定。
 
 ```bash
 dotnet build macos/abi -o "$R/abi" --artifacts-path "$R/artifacts"
 DYLD_LIBRARY_PATH="$PWD/runtime/src" dotnet "$R/abi/Smoke.dll" "$R/run/courier/Fabric.bytes"
-export UNITY_CONTENTS=/Applications/Unity/Unity.app/Contents
 bash macos/compile.sh
-"$P" macos/project.py "$R/Smoke"
-export THREADFIT_DATA="$R/run"
-U="$UNITY_CONTENTS/MacOS/Unity"
-# 仅 arm64 Editor 且已激活
-"$U" -batchmode -nographics -quit -projectPath "$R/Smoke" -executeMethod ThreadFit.ThreadFitSmoke.Check -logFile "$R/editor.log"
-# 在有许可且安装 Mac Standalone 支持的编辑器交叉构建
-"$U" -batchmode -nographics -quit -projectPath "$R/Smoke" -executeMethod MacBuild.Run -logFile "$R/build.log"
-APP="$R/Smoke/Build/MacSmoke.app"
-lipo "$APP/Contents/MacOS/MacSmoke" -verify_arch arm64
-arch -arm64 "$APP/Contents/MacOS/MacSmoke" -batchmode -nographics -logFile "$R/player.log"
-grep 'THREADFIT PLAYER PASS' "$R/player.log"
 ```
 
-生成器只写新目录。MacBuild 在该临时工程配置插件并保存空场景。先检查插件 Inspector，只启用 macOS ARM64 Editor 和 Standalone，关闭 Any Platform。Intel Editor 无法直接加载此库。已有测试目录时把 THREADFIT_DATA 指向含 courier、bed、fitted 的绝对路径。Player 由 MacRunner 调用 Check，失败返回 1。测试入口和自动退出脚本限独立工程使用。
+## 接入已有项目
 
-集成时只需 Assets/Plugins/libAccelerated.dylib 和同程序集的 ThreadFitRuntime.cs、ThreadFitLayerPair.cs、ThreadFitLayers.cs。DllImport 使用 Accelerated。将同次生成的 Fabric.bytes 与 Fabric.mesh.bytes 作为两个 TextAsset 传入 ThreadFitRuntime，保持 60 Hz 固定步，首次 Step60 后读 Meshes，销毁时 Dispose。仿真为米制 Z 向上，绑定负责 Unity 坐标转换。多件独立服装按 docs/ORDERED.md 由内向外提交同一步支撑，复查最终显示面。
+复制 runtime/src/libAccelerated.dylib 到 Assets/Plugins，关闭 Any Platform，仅启用 macOS ARM64 Editor 和 Standalone。将 ThreadFitRuntime.cs、ThreadFitLayerPair.cs、ThreadFitLayers.cs 放进同一程序集。DllImport 使用 Accelerated。将同次生成的 Fabric.bytes 与 Fabric.mesh.bytes 作为两个 TextAsset 传入 ThreadFitRuntime，保持 60 Hz 固定步，首次 Step60 后读 Meshes，销毁时 Dispose。仿真采用米制、Z 向上，绑定负责 Unity 坐标转换。多件独立服装按 [ORDERED.md](../docs/ORDERED.md) 从内向外提交同一步的支撑面，检查最终显示面。
+
+MIT © 2026 ThreadFit contributors。AC03 示例资产另有[本地研究条款](../../examples/ac03/sample/SAMPLE.md)。

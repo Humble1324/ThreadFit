@@ -1,6 +1,5 @@
 #if UNITY_EDITOR || THREADFIT_PLAYER_SMOKE
 using UnityEngine;
-
 using System;
 using System.IO;
 namespace ThreadFit {
@@ -70,7 +69,7 @@ namespace ThreadFit {
     }
     public static void Check(){
         string path=Environment.GetEnvironmentVariable("THREADFIT_DATA");
-        if(string.IsNullOrEmpty(path))throw new Exception("Set THREADFIT_DATA to the scenes.py output directory");
+        if(string.IsNullOrEmpty(path))throw new Exception("Set THREADFIT_DATA to the check.py output directory");
         CheckEdges();
         CheckFitted(Path.Combine(path,"fitted"));
         foreach(string id in new[]{"courier","bed"}){

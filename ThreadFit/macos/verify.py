@@ -16,7 +16,10 @@ def display(c, triangles=False):
         return c.actor.api.fit_draw_read(c.draw, 0, q)
     ptr, count, dtype = (4, 3, ct.c_int) if triangles else (7, 2, ct.c_float)
     size = read(count) * (1 if triangles else 3)
-    data = (dtype * size).from_address(read(ptr))
+    address = read(ptr)
+    if not address or size <= 0 or size % 3:
+        raise ValueError("Unexpected display buffer")
+    data = (dtype * size).from_address(address)
     return np.ctypeslib.as_array(data).reshape(-1, 3).copy()
 
 
@@ -118,10 +121,13 @@ def main(out):
     report = dict(search_only_control=control, reference=r, accelerated=f, max_component_delta_mm=delta,
                   single_140_p50_p95_ms=bench(files[0]))
     print(json.dumps(report, indent=2), flush=True)
+    assert control['intersection_tick_pairs'], 'The negative case must exercise the detector'
     assert np.isfinite(fast).all() and delta < .01
     assert all(d['pin_mm'] < .2 and not d['unresolved_tick_mm'] and not d['intersection_tick_pairs'] and
                d['min_corresponding_y_mm'] > 0 for d in (r,f))
 
 
 if __name__ == '__main__':
+    if not __debug__:
+        raise RuntimeError('Run with assertions enabled')
     main(Path(sys.argv[1]))

@@ -1,6 +1,6 @@
 """Explicit post-fit contact between two *ordered* display or proxy meshes."""
 import ctypes as c
-from runtime.native import library_path
+from .native import library_path
 import numpy as np
 
 P=c.c_void_p

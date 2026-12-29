@@ -4,9 +4,12 @@ import os, subprocess as sp, sys, shutil
 ROOT=Path(__file__).resolve().parent
 def build_mac():
     import platform
-    if platform.machine() != 'arm64' or '--opengl' in sys.argv:
+    if platform.machine() != 'arm64':
         raise SystemExit('Use arm64 Python on Apple Silicon for the CPU build.')
+    if '--opengl' in sys.argv:
+        raise SystemExit('--opengl requires the Windows build. Run build.py for macOS CPU libraries.')
     src = ROOT / 'runtime/src'
+    target = os.environ.get('MACOSX_DEPLOYMENT_TARGET') or '11.0'
     for name, sources in [('ThreadFit', ['Flow.cpp', 'Surfaces.cpp']),
                           ('Crowd', ['Crowd.cpp']),
                           ('Accelerated', ['Flow.cpp', 'Surfaces.cpp']),
@@ -14,7 +17,7 @@ def build_mac():
         lib = f'lib{name}.dylib'
         flags = ['-DFAST_TIER'] if name in ('Accelerated', 'Priority') else []
         sp.run(['xcrun', 'clang++', '-std=c++17', '-O3', '-arch', 'arm64',
-                '-ffp-contract=off', '-DFIT_SCALAR', '-fvisibility=hidden',
+                '-mmacosx-version-min=' + target, '-ffp-contract=off', '-DFIT_SCALAR', '-fvisibility=hidden',
                 '-dynamiclib', '-install_name', '@rpath/' + lib,
                 *flags, *sources, '-o', lib], cwd=src, check=True)
     print('ThreadFit macOS arm64 CPU build OK')

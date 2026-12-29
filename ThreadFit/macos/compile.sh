@@ -3,6 +3,7 @@ set -eu
 U=${UNITY_CONTENTS:-/Applications/Unity/Unity.app/Contents}
 sdk=$(dotnet --list-sdks | tail -1 | sed -E 's/^([^ ]+) \[(.*)\]$/\2\/\1/')
 out=$(mktemp -d)
+trap 'rm -f "$out/editor.dll" "$out/player.dll" && rmdir "$out"' EXIT
 cd "$(dirname "$0")/.."
 compile() {
     dotnet "$sdk/Roslyn/bincore/csc.dll" -nologo -langversion:9 -nostdlib -target:library \

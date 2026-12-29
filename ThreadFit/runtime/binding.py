@@ -1,7 +1,7 @@
 import os,ctypes as ct
 import numpy as np
 from pathlib import Path
-from runtime.native import library_path
+from .native import library_path
 root=Path(__file__).resolve().parent
 I=ct.c_int;P=ct.c_void_p
 def library(name):

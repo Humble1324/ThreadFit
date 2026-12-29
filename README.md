@@ -1,7 +1,5 @@
 # ThreadFit · Real-time cloth simulation
 
-[Apple Silicon CPU build and Unity 2022.3 smoke tests](ThreadFit/macos/README.md)
-
 **[Cut & pull](https://threadfit-emi.pages.dev/cut?lang=en)**　·　**[Run with wind](https://threadfit-emi.pages.dev/run?lang=en)**　　 [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Support on Patreon](https://patreon.com/TYDevLab)
 
 <p align="center">
@@ -19,6 +17,6 @@ Use my model and animations. Preserve the original look, check for clipping and 
 If I have no model yet, open the included fitting room for me to try.
 ```
 
-[Download study kit · 179 MB](https://github.com/ycwdjb599-hub/ThreadFit/archive/refs/heads/main.zip) · [Guide](GUIDE.en.md) · [Local sleep](ThreadFit/docs/LOCAL_SLEEP.en.md) · [Garment integration](examples/ac03/README.en.md)
+[Download study kit · 179 MB](https://github.com/ycwdjb599-hub/ThreadFit/archive/refs/heads/main.zip) · [Guide](GUIDE.en.md) · [Apple Silicon CPU](ThreadFit/macos/README.md) · [Local sleep](ThreadFit/docs/LOCAL_SLEEP.en.md) · [Garment integration](examples/ac03/README.en.md)
 
 The [MIT license](LICENSE) covers the code. The included outfit and motion data have [separate terms for local study](examples/ac03/sample/SAMPLE.md).
